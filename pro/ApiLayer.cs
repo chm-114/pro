@@ -18,57 +18,67 @@ public static class ApiLayer
     }
 
     // ========== 设置类 ==========
-    public static void SetAxialLimits(double lower, double upper)
+    public static object SetAxialLimits(double lower, double upper)
     {
         if (_app == null) throw new InvalidOperationException("ApiLayer not initialized");
         _app.LowerLimitAxial = lower;
         _app.UpperLimitAxial = upper;
+        return new { AxialLower = _app.LowerLimitAxial, AxialUpper = _app.UpperLimitAxial };
     }
 
-    public static void SetNormalLimits(double lower, double upper)
+    public static object SetNormalLimits(double lower, double upper)
     {
         if (_app == null) throw new InvalidOperationException("ApiLayer not initialized");
         _app.LowerLimitNormal = lower;
         _app.UpperLimitNormal = upper;
+        return new { NormalLower = _app.LowerLimitNormal, NormalUpper = _app.UpperLimitNormal };
     }
 
-    public static void SetPollingInterval(int ms)
+    public static object SetPollingInterval(int ms)
     {
         if (_ioManager == null) throw new InvalidOperationException("ApiLayer not initialized");
         _ioManager.PollingIntervalMs = ms;
+        return new { PollingIntervalMs = _ioManager.PollingIntervalMs };
     }
 
-    public static void SetY2Delay(int ms)
+    public static object SetY2Delay(int ms)
     {
         if (_ioManager == null) throw new InvalidOperationException("ApiLayer not initialized");
         _ioManager.DO2_DURATION_MS = ms;
         // keep DO1 same as DO2 by default
         _ioManager.DO1_DURATION_MS = ms;
+        return new { Y2DelayMs = _ioManager.DO2_DURATION_MS };
     }
 
     // ========== 触发命令 ==========
-    public static void CommandStart()
+    public static object CommandStart()
     {
         if (_ioManager == null) throw new InvalidOperationException("ApiLayer not initialized");
         _ioManager.Start();
+        return new { PollingRunning = _ioManager.IsRunning };
     }
 
-    public static void CommandStop()
+    public static object CommandStop()
     {
         if (_ioManager == null) throw new InvalidOperationException("ApiLayer not initialized");
         _ioManager.Stop();
+        return new { PollingRunning = _ioManager.IsRunning };
     }
 
-    public static (bool Axial, bool Normal) CommandRun()
+    public static object CommandRun()
     {
         if (_app == null) throw new InvalidOperationException("ApiLayer not initialized");
-        return _app.SingleStep();
+        var (axial, normal) = _app.SingleStep();
+        var status = GetStatus();
+        return new { Axial = axial, Normal = normal, Status = status };
     }
 
-    public static void CommandCalibrate()
+    public static object CommandCalibrate()
     {
         if (_app == null) throw new InvalidOperationException("ApiLayer not initialized");
         _app.Calibrate();
+        var status = GetStatus();
+        return new { Calibrated = true, Status = status };
     }
 
     // ========== 读取状态 ==========

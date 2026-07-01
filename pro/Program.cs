@@ -1,4 +1,5 @@
 using pro;
+using System.Text.Json;
 
 Console.WriteLine("╔═══════════════════════════════════════════════════════════════════════════════╗");
 Console.WriteLine("║         【传感器测试程序】                             ║");
@@ -77,6 +78,72 @@ try
 
             case "start":
                 ioManager.Start();
+                break;
+
+            // ========== API 快捷测试命令（输入后会用硬编码的示例值调用 ApiLayer） ==========
+            case "sa": // set axial limits
+                try
+                {
+                    var retSa = ApiLayer.SetAxialLimits(-8.0, 8.0);
+                    Console.WriteLine("? Api: SetAxialLimits(-8.0, 8.0) -> " + JsonSerializer.Serialize(retSa));
+                }
+                catch (Exception ex) { Console.WriteLine($"✗ Api SA failed: {ex.Message}"); }
+                break;
+
+            case "sn": // set normal limits
+                try
+                {
+                    var retSn = ApiLayer.SetNormalLimits(-4.0, 4.0);
+                    Console.WriteLine("? Api: SetNormalLimits(-4.0, 4.0) -> " + JsonSerializer.Serialize(retSn));
+                }
+                catch (Exception ex) { Console.WriteLine($"✗ Api SN failed: {ex.Message}"); }
+                break;
+
+            case "sp": // set polling interval
+                try
+                {
+                    var retSp = ApiLayer.SetPollingInterval(50);
+                    Console.WriteLine("? Api: SetPollingInterval(50) -> " + JsonSerializer.Serialize(retSp));
+                }
+                catch (Exception ex) { Console.WriteLine($"✗ Api SP failed: {ex.Message}"); }
+                break;
+
+            case "sy": // set Y2 delay
+                try
+                {
+                    var retSy = ApiLayer.SetY2Delay(1000);
+                    Console.WriteLine("? Api: SetY2Delay(1000) -> " + JsonSerializer.Serialize(retSy));
+                }
+                catch (Exception ex) { Console.WriteLine($"✗ Api SY failed: {ex.Message}"); }
+                break;
+
+            case "astart":
+                try { var r = ApiLayer.CommandStart(); Console.WriteLine("? Api: CommandStart() -> " + JsonSerializer.Serialize(r)); }
+                catch (Exception ex) { Console.WriteLine($"✗ Api ASTART failed: {ex.Message}"); }
+                break;
+
+            case "astop":
+                try { var r = ApiLayer.CommandStop(); Console.WriteLine("? Api: CommandStop() -> " + JsonSerializer.Serialize(r)); }
+                catch (Exception ex) { Console.WriteLine($"✗ Api ASTOP failed: {ex.Message}"); }
+                break;
+
+            case "arun":
+                try
+                {
+                    var r = ApiLayer.CommandRun();
+                    Console.WriteLine("? Api: CommandRun() -> " + JsonSerializer.Serialize(r));
+                }
+                catch (Exception ex) { Console.WriteLine($"✗ Api ARUN failed: {ex.Message}"); }
+                break;
+
+            case "ajc":
+                try { var r = ApiLayer.CommandCalibrate(); Console.WriteLine("? Api: CommandCalibrate() -> " + JsonSerializer.Serialize(r)); }
+                catch (Exception ex) { Console.WriteLine($"✗ Api AJC failed: {ex.Message}"); }
+                break;
+
+            case "astatus":
+                try { Console.WriteLine(ApiLayer.GetStatusJson()); }
+                catch (Exception ex) { Console.WriteLine($"✗ Api ASTATUS failed: {ex.Message}"); }
                 break;
 
             case "debug":
